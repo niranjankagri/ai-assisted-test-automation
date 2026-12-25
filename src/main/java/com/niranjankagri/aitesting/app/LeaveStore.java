@@ -2,6 +2,7 @@ package com.niranjankagri.aitesting.app;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -127,7 +128,7 @@ public final class LeaveStore {
         if (to.isBefore(from)) {
             throw new RuleException(400, "End date must not be before the start date");
         }
-        int days = workingDays(from, to);
+        long days = workingDays(from, to);
         if (days == 0) {
             throw new RuleException(400, "The request must include at least one working day");
         }
@@ -150,8 +151,8 @@ public final class LeaveStore {
                 throw new RuleException(400, "These dates overlap another request");
             }
         }
-        Leave leave = new Leave(nextId.getAndIncrement(), owner.username(), type, from, to, days, cleanReason,
-                Status.PENDING);
+        Leave leave = new Leave(nextId.getAndIncrement(), owner.username(), type, from, to, (int) days,
+                cleanReason, Status.PENDING);
         leaves.put(leave.id(), leave);
         return leave;
     }
@@ -197,11 +198,19 @@ public final class LeaveStore {
         return leave;
     }
 
-    /** Monday to Friday between both dates, both included. Public holidays are out of scope. */
-    public static int workingDays(LocalDate from, LocalDate to) {
-        int days = 0;
-        for (LocalDate d = from; !d.isAfter(to); d = d.plusDays(1)) {
-            if (d.getDayOfWeek() != DayOfWeek.SATURDAY && d.getDayOfWeek() != DayOfWeek.SUNDAY) {
+    /**
+     * Monday to Friday between both dates, both included. Public holidays are out of scope.
+     *
+     * <p>Full weeks are calculated and only the rest (at most six days) is counted: the dates come from the
+     * request, and walking through a range that ends in the year 999999999 would keep the store locked.
+     */
+    public static long workingDays(LocalDate from, LocalDate to) {
+        long calendarDays = ChronoUnit.DAYS.between(from, to) + 1;
+        long days = calendarDays / 7 * 5;
+        for (int i = 0; i < calendarDays % 7; i++) {
+            // Full weeks don't move the weekday, so the rest can be counted from the start date.
+            DayOfWeek day = from.getDayOfWeek().plus(i);
+            if (day != DayOfWeek.SATURDAY && day != DayOfWeek.SUNDAY) {
                 days++;
             }
         }

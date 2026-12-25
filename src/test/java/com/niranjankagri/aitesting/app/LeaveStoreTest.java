@@ -42,6 +42,32 @@ public class LeaveStoreTest {
         assertEquals(LeaveStore.workingDays(MON.plusDays(5), MON.plusDays(6)), 0, "Sat-Sun");
     }
 
+    /** The calculated count equals a plain day-by-day count, for every first weekday and up to six weeks. */
+    public void workingDaysMatchADayByDayCount() {
+        for (int start = 0; start < 7; start++) {
+            LocalDate from = MON.plusDays(start);
+            int expected = 0;
+            for (int length = 0; length < 42; length++) {
+                LocalDate to = from.plusDays(length);
+                if (to.getDayOfWeek().getValue() <= 5) {
+                    expected++;
+                }
+                assertEquals(LeaveStore.workingDays(from, to), expected, from + " to " + to);
+            }
+        }
+    }
+
+    /**
+     * The last date Java knows is refused like any other request that is too long, and at once: counting day by
+     * day would take minutes or longer and block every other request meanwhile.
+     */
+    @Test(timeOut = 5_000)
+    public void refusesAnEndDateInTheFarFuture() {
+        RuleException refused = expectThrows(RuleException.class,
+                () -> store.create(alice, Type.SICK, MON, LocalDate.MAX, ""));
+        assertEquals(refused.getMessage(), "A request may cover at most 20 working days");
+    }
+
     /**
      * A pending annual request already reduces the balance, so the same days cannot be requested twice while
      * waiting.
