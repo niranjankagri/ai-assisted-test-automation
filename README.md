@@ -133,7 +133,7 @@ named step.
 
 | Job | What |
 |---|---|
-| App + AI tooling tests | 52 tests: app rules and API, every gate rule, real gate runs on hand-made drafts, replay, sample mode, approve marking and its refusal of samples |
+| App + AI tooling tests | 55 tests: app rules and API, every gate rule, real gate runs on hand-made drafts, replay, sample mode, approve marking and its refusal of samples |
 | UI tests ×3 | Chromium, Firefox, WebKit; evidence uploaded on failure |
 | AI drafts replayed | regenerates every approved AI test from its recording and gates it again (skips until recordings exist) |
 | AI triage demo | planted overlap bug → the overlap test fails → replayed triage must say `PRODUCT_BUG` (skips until recorded) |

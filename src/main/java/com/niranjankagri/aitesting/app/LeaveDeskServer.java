@@ -145,7 +145,7 @@ public final class LeaveDeskServer implements AutoCloseable {
                     text(body, "reason"));
             send(ex, 201, toJson(leave));
         } else if (method.equals("POST") && decision.matches()) {
-            int id = Integer.parseInt(decision.group(1));
+            int id = parseId(decision.group(1));
             Leave leave = switch (decision.group(2)) {
                 case "approve" -> store.decide(user, id, true);
                 case "reject" -> store.decide(user, id, false);
@@ -224,6 +224,15 @@ public final class LeaveDeskServer implements AutoCloseable {
             return LeaveStore.Type.valueOf(value.trim().toUpperCase());
         } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException("Unknown leave type: " + value);
+        }
+    }
+
+    /** The request id from the path (digits only); one too long for an int cannot exist, so it is a 404 too. */
+    private static int parseId(String digits) {
+        try {
+            return Integer.parseInt(digits);
+        } catch (NumberFormatException e) {
+            throw new RuleException(404, "Request not found");
         }
     }
 

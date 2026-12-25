@@ -115,6 +115,13 @@ public class LeaveDeskApiTest {
         assertEquals(call("POST", "/api/leaves/" + id + "/approve", null, token("bob")).status(), 403);
     }
 
+    /** An id too long for a number is a request that does not exist: 404, not a 400 with a Java parser message. */
+    public void tooLongRequestIdIs404() throws Exception {
+        Reply r = call("POST", "/api/leaves/99999999999/cancel", null, token("alice"));
+        assertEquals(r.status(), 404);
+        assertEquals(r.body().get("error").asText(), "Request not found");
+    }
+
     /** The start page is served, but a path that tries to leave the web folder is 404. */
     public void servesTheUiButNoOtherFiles() throws Exception {
         HttpResponse<String> page = http.send(HttpRequest.newBuilder(URI.create(app.baseUrl() + "/")).build(),
