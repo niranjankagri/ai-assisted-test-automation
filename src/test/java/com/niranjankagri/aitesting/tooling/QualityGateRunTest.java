@@ -47,7 +47,7 @@ public class QualityGateRunTest {
                 .check(ProjectFiles.testCase("TC-107"), "UnpaidLeaveNeedsReasonTest", wrong, TWO_LINES);
         assertFalse(report.passed());
         String failures = report.failuresAsText();
-        assertTrue(failures.contains("[run] run 1 of 3") && failures.contains("Expected: Reason is required"), failures);
+        assertTrue(failures.contains("[run] run 1 of 3") && failures.contains("Expected: \"Reason is required\""), failures);
         assertEquals(report.checks().stream().filter(c -> c.stage().equals("run")).count(), 1L,
                 "after a failed run the gate stops");
     }
